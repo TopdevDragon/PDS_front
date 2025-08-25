@@ -2,7 +2,7 @@ import type React from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { DollarSign, Pill, Scale, CreditCard } from "lucide-react"
+import { DollarSign, Paperclip, AlertTriangle, Users, TrendingUp } from "lucide-react"
 
 interface Discrepancy {
   id: string
@@ -69,30 +69,63 @@ export function DiscrepancyTable({ discrepancies }: DiscrepancyTableProps) {
                       <>
                         <TableCell className="text-blue-600 font-mono">{discrepancy.invoiceValue}</TableCell>
                         <TableCell className="text-green-600 font-mono">{discrepancy.referenceValue}</TableCell>
-                        <TableCell className="text-red-600 font-mono">{discrepancy.overchargeAmount}</TableCell>
+                        <TableCell className="text-red-600 font-mono flex items-center gap-1">
+                          <TrendingUp className="w-3 h-3" />
+                          ~{discrepancy.overchargeAmount}
+                        </TableCell>
                         <TableCell>
-                          <Badge className="bg-gray-800 text-white hover:bg-gray-700">
-                            {discrepancy.overchargePercentage}%
+                          <Badge 
+                            className={`${
+                              discrepancy.overchargePercentage && discrepancy.overchargePercentage > 20 
+                                ? "bg-red-100 text-red-800" 
+                                : "bg-blue-100 text-blue-800"
+                            } hover:bg-opacity-80 rounded-full px-3 py-1`}
+                          >
+                            +{discrepancy.overchargePercentage}%
                           </Badge>
                         </TableCell>
                       </>
                     )}
                     {discrepancy.type === "formulation" && (
                       <>
-                        <TableCell className="text-red-600">{discrepancy.invoiceValue}</TableCell>
-                        <TableCell className="text-green-600">{discrepancy.referenceValue}</TableCell>
+                        <TableCell>
+                          <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-200 rounded-full px-3 py-1">
+                            {discrepancy.invoiceValue}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className="bg-green-100 text-green-800 hover:bg-green-200 rounded-full px-3 py-1">
+                            {discrepancy.referenceValue}
+                          </Badge>
+                        </TableCell>
                       </>
                     )}
                     {discrepancy.type === "strength" && (
                       <>
-                        <TableCell className="text-red-600">{discrepancy.invoiceValue}</TableCell>
-                        <TableCell className="text-green-600">{discrepancy.referenceValue}</TableCell>
+                        <TableCell>
+                          <Badge className="bg-red-100 text-red-800 hover:bg-red-200 rounded-full px-3 py-1">
+                            {discrepancy.invoiceValue}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className="bg-green-100 text-green-800 hover:bg-green-200 rounded-full px-3 py-1">
+                            {discrepancy.referenceValue}
+                          </Badge>
+                        </TableCell>
                       </>
                     )}
                     {discrepancy.type === "payer" && (
                       <>
-                        <TableCell className="text-red-600">{discrepancy.invoiceValue}</TableCell>
-                        <TableCell className="text-green-600">{discrepancy.referenceValue}</TableCell>
+                        <TableCell>
+                          <Badge className="bg-red-100 text-red-800 hover:bg-red-200 rounded-full px-3 py-1">
+                            {discrepancy.invoiceValue}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge className="bg-green-100 text-green-800 hover:bg-green-200 rounded-full px-3 py-1">
+                            {discrepancy.referenceValue}
+                          </Badge>
+                        </TableCell>
                       </>
                     )}
                   </TableRow>
@@ -123,7 +156,7 @@ export function DiscrepancyTable({ discrepancies }: DiscrepancyTableProps) {
 
       <DiscrepancySection
         title="Formulation Discrepancy Analysis"
-        icon={<Pill className="w-5 h-5 text-green-700" />}
+        icon={<Paperclip className="w-5 h-5 text-green-700" />}
         discrepancies={formulationDiscrepancies}
         bgColor="bg-green-50"
         columns={[
@@ -135,7 +168,7 @@ export function DiscrepancyTable({ discrepancies }: DiscrepancyTableProps) {
 
       <DiscrepancySection
         title="Strength Discrepancy Analysis"
-        icon={<Scale className="w-5 h-5 text-yellow-700" />}
+        icon={<AlertTriangle className="w-5 h-5 text-yellow-700" />}
         discrepancies={strengthDiscrepancies}
         bgColor="bg-yellow-50"
         columns={[
@@ -147,7 +180,7 @@ export function DiscrepancyTable({ discrepancies }: DiscrepancyTableProps) {
 
       <DiscrepancySection
         title="Payer Discrepancy Analysis"
-        icon={<CreditCard className="w-5 h-5 text-blue-700" />}
+        icon={<Users className="w-5 h-5 text-blue-700" />}
         discrepancies={payerDiscrepancies}
         bgColor="bg-blue-50"
         columns={[

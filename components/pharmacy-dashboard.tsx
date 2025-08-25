@@ -3,12 +3,11 @@
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Progress } from "@/components/ui/progress"
 import { FileUpload } from "@/components/file-upload"
 import { DiscrepancyTable } from "@/components/discrepancy-table"
 import { SummaryStats } from "@/components/summary-stats"
-import { Upload, FileText, AlertTriangle, CheckCircle } from "lucide-react"
+import { Upload, FileText } from "lucide-react"
 
 interface Discrepancy {
   id: string
@@ -177,7 +176,7 @@ export function PharmacyDashboard() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Pharmacy Invoice Validator</h1>
+          <h1 className="text-3xl font-bold text-foreground">Drug Discrepancy Analysis</h1>
           <p className="text-muted-foreground mt-1">
             Upload and validate pharmacy invoices against reference pricing data
           </p>
@@ -224,24 +223,7 @@ export function PharmacyDashboard() {
       {/* Results Section */}
       {validationResult && (
         <div className="space-y-6">
-          {/* Status Alert */}
-          <Alert className={validationResult.discrepanciesFound > 0 ? "border-destructive" : "border-chart-2"}>
-            <div className="flex items-center gap-2">
-              {validationResult.discrepanciesFound > 0 ? (
-                <AlertTriangle className="h-4 w-4 text-destructive" />
-              ) : (
-                <CheckCircle className="h-4 w-4 text-chart-2" />
-              )}
-              <AlertDescription>
-                {validationResult.discrepanciesFound > 0
-                  ? `${validationResult.discrepanciesFound} discrepancies found in invoice for ${validationResult.patientName}`
-                  : `All items validated successfully for ${validationResult.patientName}`}
-              </AlertDescription>
-            </div>
-          </Alert>
-
           <DiscrepancyTable discrepancies={validationResult.discrepancies} />
-
           <SummaryStats result={validationResult} />
         </div>
       )}
