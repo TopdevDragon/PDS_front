@@ -42,15 +42,15 @@ export function DiscrepancyTable({ discrepancies }: DiscrepancyTableProps) {
     if (discrepancies.length === 0) return null
 
     return (
-      <Card className={`${bgColor} border-0`}>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-lg">
+      <Card className="border-0 shadow-sm">
+        <div className={`${bgColor} px-6 py-4 rounded-t-lg`}>
+          <div className="flex items-center gap-2">
             {icon}
-            {title}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-white rounded-lg overflow-hidden">
+            <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
+          </div>
+        </div>
+        <CardContent className="pt-0">
+          <div className="bg-white rounded-b-lg overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow className="bg-gray-50">
@@ -89,7 +89,7 @@ export function DiscrepancyTable({ discrepancies }: DiscrepancyTableProps) {
                     {discrepancy.type === "formulation" && (
                       <>
                         <TableCell>
-                          <Badge className="bg-gray-100 text-gray-800 hover:bg-gray-200 rounded-full px-3 py-1">
+                          <Badge className="bg-red-100 text-red-800 hover:bg-red-200 rounded-full px-3 py-1">
                             {discrepancy.invoiceValue}
                           </Badge>
                         </TableCell>
@@ -141,7 +141,7 @@ export function DiscrepancyTable({ discrepancies }: DiscrepancyTableProps) {
   return (
     <div className="space-y-6">
       <DiscrepancySection
-        title="Unit Price Discrepancy Analysis"
+        title="$ Unit Price Discrepancy Analysis"
         icon={<DollarSign className="w-5 h-5 text-red-700" />}
         discrepancies={unitPriceDiscrepancies}
         bgColor="bg-red-50"

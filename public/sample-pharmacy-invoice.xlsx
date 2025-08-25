@@ -1,0 +1,26 @@
+# Sample Pharmacy Invoice Excel File
+
+This is a placeholder for the sample Excel file. In a real implementation, you would create an actual .xlsx file with the following structure:
+
+## File Structure:
+- Filename: sample-pharmacy-invoice.xlsx
+- Format: Excel (.xlsx)
+- Content: Sample pharmacy invoice data for testing
+
+## Expected Content:
+| Drug Name | Unit Price | Formulation | Strength | Payer |
+|-----------|------------|-------------|----------|-------|
+| Amoxicillin | 0.50 | Capsule | 500mg | Medicare |
+| Insulin Glargine | 120.00 | Solution | 100 units/ml | Medicaid |
+| Metformin | 0.20 | Tablet | 500mg | Medicare |
+| Omeprazole | 0.40 | Capsule | 20mg | Medicare |
+| Erythropoietin | 45.00 | Capsule | 2000 units | Medicare |
+| Loratadine | 0.15 | Tablet | 10 g | Medicare |
+| Lisinopril | 0.25 | Tablet | 10mg | Medicare |
+
+## Usage:
+1. Download this sample file
+2. Upload it to the pharmacy dashboard
+3. View the validation results and discrepancies
+
+Note: This is a text placeholder. In practice, you would create an actual Excel file with this data.

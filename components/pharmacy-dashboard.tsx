@@ -3,36 +3,13 @@
 import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Progress } from "@/components/ui/progress"
 import { FileUpload } from "@/components/file-upload"
 import { DiscrepancyTable } from "@/components/discrepancy-table"
 import { SummaryStats } from "@/components/summary-stats"
-import { Upload, FileText } from "lucide-react"
-
-interface Discrepancy {
-  id: string
-  drugName: string
-  type: "unit_price" | "formulation" | "strength" | "payer"
-  severity: "low" | "medium" | "high"
-  description: string
-  invoiceValue: string
-  referenceValue: string
-  overchargePercentage?: number
-  overchargeAmount?: string
-}
-
-interface ValidationResult {
-  totalItems: number
-  discrepanciesFound: number
-  validItems: number
-  discrepancies: Discrepancy[]
-  patientName: string
-  processingTime: number
-  priceDiscrepancies: number
-  formulationIssues: number
-  strengthErrors: number
-  payerMismatches: number
-}
+import { Upload, FileText, AlertTriangle, CheckCircle } from "lucide-react"
+import { PharmacyService, ValidationResult } from "@/lib/pharmacy-service"
 
 export function PharmacyDashboard() {
   const [isProcessing, setIsProcessing] = useState(false)
@@ -55,109 +32,14 @@ export function PharmacyDashboard() {
     }, 200)
 
     try {
-      // Simulate API call to backend
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-
-      const mockResult: ValidationResult = {
-        totalItems: 13,
-        discrepanciesFound: 8,
-        validItems: 5,
-        patientName: "Alex Jones",
-        processingTime: 1.8,
-        priceDiscrepancies: 4,
-        formulationIssues: 1,
-        strengthErrors: 1,
-        payerMismatches: 2,
-        discrepancies: [
-          // Unit Price Discrepancies
-          {
-            id: "1",
-            drugName: "Amoxicillin",
-            type: "unit_price",
-            severity: "medium",
-            description: "11% overcharge detected",
-            invoiceValue: "$0.50",
-            referenceValue: "$0.45",
-            overchargePercentage: 11,
-            overchargeAmount: "$0.05",
-          },
-          {
-            id: "2",
-            drugName: "Insulin Glargine",
-            type: "unit_price",
-            severity: "high",
-            description: "14.3% overcharge detected",
-            invoiceValue: "$120.00",
-            referenceValue: "$105.00",
-            overchargePercentage: 14.3,
-            overchargeAmount: "$15.00",
-          },
-          {
-            id: "3",
-            drugName: "Metformin",
-            type: "unit_price",
-            severity: "high",
-            description: "33.3% overcharge detected",
-            invoiceValue: "$0.20",
-            referenceValue: "$0.15",
-            overchargePercentage: 33.3,
-            overchargeAmount: "$0.05",
-          },
-          {
-            id: "4",
-            drugName: "Omeprazole",
-            type: "unit_price",
-            severity: "high",
-            description: "33.3% overcharge detected",
-            invoiceValue: "$0.40",
-            referenceValue: "$0.30",
-            overchargePercentage: 33.3,
-            overchargeAmount: "$0.10",
-          },
-          // Formulation Discrepancy
-          {
-            id: "5",
-            drugName: "Erythropoietin",
-            type: "formulation",
-            severity: "high",
-            description: "Formulation mismatch",
-            invoiceValue: "Capsule",
-            referenceValue: "Solution (vial)",
-          },
-          // Strength Discrepancy
-          {
-            id: "6",
-            drugName: "Loratadine",
-            type: "strength",
-            severity: "high",
-            description: "Strength mismatch",
-            invoiceValue: "10 g",
-            referenceValue: "10 mg",
-          },
-          // Payer Discrepancies
-          {
-            id: "7",
-            drugName: "Lisinopril",
-            type: "payer",
-            severity: "low",
-            description: "Payer mismatch",
-            invoiceValue: "Medicare",
-            referenceValue: "Medicaid",
-          },
-          {
-            id: "8",
-            drugName: "Insulin Glargine",
-            type: "payer",
-            severity: "low",
-            description: "Payer mismatch",
-            invoiceValue: "Medicaid",
-            referenceValue: "Medicare",
-          },
-        ],
-      }
+      // Parse the Excel file
+      const invoiceData = await PharmacyService.parseExcelFile(file)
+      
+      // Validate the invoice against reference data
+      const result = await PharmacyService.validateInvoice(invoiceData)
 
       setUploadProgress(100)
-      setValidationResult(mockResult)
+      setValidationResult(result)
     } catch (error) {
       console.error("Processing failed:", error)
     } finally {
@@ -197,7 +79,16 @@ export function PharmacyDashboard() {
               <FileText className="w-5 h-5" />
               Upload Invoice
             </CardTitle>
-            <CardDescription>Select an Excel file containing pharmacy invoice data for validation</CardDescription>
+            <CardDescription>
+              Select an Excel file containing pharmacy invoice data for validation. 
+              <a 
+                href="/sample-pharmacy-invoice.xlsx" 
+                download 
+                className="text-primary hover:underline ml-1"
+              >
+                Download sample file
+              </a>
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <FileUpload onFileSelect={handleFileUpload} isProcessing={isProcessing} progress={uploadProgress} />
@@ -223,7 +114,24 @@ export function PharmacyDashboard() {
       {/* Results Section */}
       {validationResult && (
         <div className="space-y-6">
+          {/* Status Alert */}
+          <Alert className={validationResult.discrepanciesFound > 0 ? "border-destructive" : "border-chart-2"}>
+            <div className="flex items-center gap-2">
+              {validationResult.discrepanciesFound > 0 ? (
+                <AlertTriangle className="h-4 w-4 text-destructive" />
+              ) : (
+                <CheckCircle className="h-4 w-4 text-chart-2" />
+              )}
+              <AlertDescription>
+                {validationResult.discrepanciesFound > 0
+                  ? `${validationResult.discrepanciesFound} discrepancies found in invoice for ${validationResult.patientName}`
+                  : `All items validated successfully for ${validationResult.patientName}`}
+              </AlertDescription>
+            </div>
+          </Alert>
+
           <DiscrepancyTable discrepancies={validationResult.discrepancies} />
+
           <SummaryStats result={validationResult} />
         </div>
       )}
