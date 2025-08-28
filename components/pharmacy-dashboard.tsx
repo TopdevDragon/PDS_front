@@ -4,21 +4,46 @@ import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Progress } from "@/components/ui/progress"
 import { FileUpload } from "@/components/file-upload"
 import { DiscrepancyTable } from "@/components/discrepancy-table"
 import { SummaryStats } from "@/components/summary-stats"
 import { Upload, FileText, AlertTriangle, CheckCircle } from "lucide-react"
-import { PharmacyService, ValidationResult } from "@/lib/pharmacy-service"
+
+interface Discrepancy {
+  id: string
+  drugName: string
+  type: "unit_price" | "formulation" | "strength" | "payer"
+  severity: "low" | "medium" | "high"
+  description: string
+  invoiceValue: string
+  referenceValue: string
+  overchargePercentage?: number
+  overchargeAmount?: string
+}
+
+interface ValidationResult {
+  totalItems: number
+  discrepanciesFound: number
+  validItems: number
+  discrepancies: Discrepancy[]
+  patientName: string
+  processingTime: number
+  priceDiscrepancies: number
+  formulationIssues: number
+  strengthErrors: number
+  payerMismatches: number
+}
 
 export function PharmacyDashboard() {
   const [isProcessing, setIsProcessing] = useState(false)
   const [validationResult, setValidationResult] = useState<ValidationResult | null>(null)
   const [uploadProgress, setUploadProgress] = useState(0)
+  const [error, setError] = useState<string | null>(null)
 
   const handleFileUpload = async (file: File) => {
     setIsProcessing(true)
     setUploadProgress(0)
+    setError(null)
 
     // Simulate file processing with progress updates
     const progressInterval = setInterval(() => {
@@ -32,16 +57,28 @@ export function PharmacyDashboard() {
     }, 200)
 
     try {
-      // Parse the Excel file
-      const invoiceData = await PharmacyService.parseExcelFile(file)
-      
-      // Validate the invoice against reference data
-      const result = await PharmacyService.validateInvoice(invoiceData)
+      // Create FormData for file upload
+      const formData = new FormData()
+      formData.append('file', file)
+
+      // Send file to backend API
+      const response = await fetch('http://localhost:3001/api/invoice/validate', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.error || 'Failed to process invoice')
+      }
+
+      const result: ValidationResult = (await response.json()).data
 
       setUploadProgress(100)
       setValidationResult(result)
     } catch (error) {
       console.error("Processing failed:", error)
+      setError(error instanceof Error ? error.message : 'Failed to process invoice')
     } finally {
       setIsProcessing(false)
       clearInterval(progressInterval)
@@ -51,6 +88,7 @@ export function PharmacyDashboard() {
   const resetDashboard = () => {
     setValidationResult(null)
     setUploadProgress(0)
+    setError(null)
   }
 
   return (
@@ -96,19 +134,12 @@ export function PharmacyDashboard() {
         </Card>
       )}
 
-      {/* Processing State */}
-      {isProcessing && (
-        <Card>
-          <CardContent className="pt-6">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
-                <span className="text-sm text-muted-foreground">Processing invoice...</span>
-              </div>
-              <Progress value={uploadProgress} className="w-full" />
-            </div>
-          </CardContent>
-        </Card>
+      {/* Error Alert */}
+      {error && (
+        <Alert className="border-destructive">
+          <AlertTriangle className="h-4 w-4 text-destructive" />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       )}
 
       {/* Results Section */}
