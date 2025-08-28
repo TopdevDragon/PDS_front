@@ -118,10 +118,10 @@ export function PharmacyDashboard() {
               Upload Invoice
             </CardTitle>
             <CardDescription>
-              Select an Excel file containing pharmacy invoice data for validation. 
-              <a 
-                href="/sample-pharmacy-invoice.xlsx" 
-                download 
+              Select an Excel file containing pharmacy invoice data for validation.
+              <a
+                href="/sample-pharmacy-invoice.xlsx"
+                download
                 className="text-primary hover:underline ml-1"
               >
                 Download sample file
@@ -145,19 +145,30 @@ export function PharmacyDashboard() {
       {/* Results Section */}
       {validationResult && (
         <div className="space-y-6">
-          {/* Status Alert */}
-          <Alert className={validationResult.discrepanciesFound > 0 ? "border-destructive" : "border-chart-2"}>
-            <div className="flex items-center gap-2">
-              {validationResult.discrepanciesFound > 0 ? (
-                <AlertTriangle className="h-4 w-4 text-destructive" />
-              ) : (
-                <CheckCircle className="h-4 w-4 text-chart-2" />
-              )}
-              <AlertDescription>
-                {validationResult.discrepanciesFound > 0
-                  ? `${validationResult.discrepanciesFound} discrepancies found in invoice for ${validationResult.patientName}`
-                  : `All items validated successfully for ${validationResult.patientName}`}
-              </AlertDescription>
+          {/* Enhanced Status Alert */}
+          <Alert className={`p-6 rounded-xl shadow-lg border-2 transition-all duration-200 hover:shadow-xl ${validationResult.discrepanciesFound > 0
+            ? "border-red-300 bg-gradient-to-r from-red-50 to-red-100"
+            : "border-green-300 bg-gradient-to-r from-green-50 to-green-100"
+            }`}>
+            <div className="flex items-center gap-4">
+              <div className={`h-12 w-12 rounded-full flex items-center justify-center shadow-md flex-shrink-0 ${validationResult.discrepanciesFound > 0
+                ? 'bg-red-100'
+                : 'bg-green-100'
+                }`}>
+                {validationResult.discrepanciesFound > 0 ? (
+                  <AlertTriangle className="h-6 w-6 text-red-600" />
+                ) : (
+                  <CheckCircle className="h-6 w-6 text-green-600" />
+                )}
+              </div>
+              <div className="flex-1">
+                <div className={`text-lg font-medium text-nowrap ${validationResult.discrepanciesFound > 0 ? 'text-red-800' : 'text-green-800'
+                  }`}>
+                  {validationResult.discrepanciesFound > 0
+                    ? `${validationResult.discrepanciesFound} discrepancies found in invoice for ${validationResult.patientName}`
+                    : `All items validated successfully for ${validationResult.patientName}`}
+                </div>
+              </div>
             </div>
           </Alert>
 
