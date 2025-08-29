@@ -32,6 +32,8 @@ interface ValidationResult {
   formulationIssues: number
   strengthErrors: number
   payerMismatches: number
+  totalOvercharge: number
+  apiError?: string | null
 }
 
 export function PharmacyDashboard() {
@@ -62,7 +64,7 @@ export function PharmacyDashboard() {
       formData.append('file', file)
 
       // Send file to backend API
-      const response = await fetch('http://localhost:3001/api/invoice/validate', {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/invoice/validate`, {
         method: 'POST',
         body: formData,
       })
@@ -142,31 +144,60 @@ export function PharmacyDashboard() {
         </Alert>
       )}
 
+      {/* API Error Alert */}
+      {validationResult?.apiError && (
+        <Alert className="border-orange-300 bg-orange-50">
+          <AlertTriangle className="h-4 w-4 text-orange-600" />
+          <AlertDescription>
+            <div className="space-y-2">
+              <div className="font-medium text-orange-800">Reference Data Unavailable</div>
+              <div className="text-orange-700">{validationResult.apiError}</div>
+              <div className="text-sm text-orange-600">
+                Invoice data was parsed successfully, but detailed validation could not be performed due to reference data unavailability.
+              </div>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
+
       {/* Results Section */}
       {validationResult && (
         <div className="space-y-6">
           {/* Enhanced Status Alert */}
-          <Alert className={`p-6 rounded-xl shadow-lg border-2 transition-all duration-200 hover:shadow-xl ${validationResult.discrepanciesFound > 0
-            ? "border-red-300 bg-gradient-to-r from-red-50 to-red-100"
-            : "border-green-300 bg-gradient-to-r from-green-50 to-green-100"
+          <Alert className={`p-6 rounded-xl shadow-lg border-2 transition-all duration-200 hover:shadow-xl ${
+            validationResult.apiError 
+              ? "border-orange-300 bg-gradient-to-r from-orange-50 to-orange-100"
+              : validationResult.discrepanciesFound > 0
+                ? "border-red-300 bg-gradient-to-r from-red-50 to-red-100"
+                : "border-green-300 bg-gradient-to-r from-green-50 to-green-100"
             }`}>
             <div className="flex items-center gap-4">
-              <div className={`h-12 w-12 rounded-full flex items-center justify-center shadow-md flex-shrink-0 ${validationResult.discrepanciesFound > 0
-                ? 'bg-red-100'
-                : 'bg-green-100'
+              <div className={`h-12 w-12 rounded-full flex items-center justify-center shadow-md flex-shrink-0 ${
+                validationResult.apiError
+                  ? 'bg-orange-100'
+                  : validationResult.discrepanciesFound > 0
+                    ? 'bg-red-100'
+                    : 'bg-green-100'
                 }`}>
-                {validationResult.discrepanciesFound > 0 ? (
+                {validationResult.apiError ? (
+                  <AlertTriangle className="h-6 w-6 text-orange-600" />
+                ) : validationResult.discrepanciesFound > 0 ? (
                   <AlertTriangle className="h-6 w-6 text-red-600" />
                 ) : (
                   <CheckCircle className="h-6 w-6 text-green-600" />
                 )}
               </div>
               <div className="flex-1">
-                <div className={`text-lg font-medium text-nowrap ${validationResult.discrepanciesFound > 0 ? 'text-red-800' : 'text-green-800'
+                <div className={`text-lg font-medium text-nowrap ${
+                  validationResult.apiError 
+                    ? 'text-orange-800' 
+                    : validationResult.discrepanciesFound > 0 ? 'text-red-800' : 'text-green-800'
                   }`}>
-                  {validationResult.discrepanciesFound > 0
-                    ? `${validationResult.discrepanciesFound} discrepancies found in invoice for ${validationResult.patientName}`
-                    : `All items validated successfully for ${validationResult.patientName}`}
+                  {validationResult.apiError
+                    ? `Invoice parsed successfully (${validationResult.totalItems} items) - Reference data unavailable`
+                    : validationResult.discrepanciesFound > 0
+                      ? `${validationResult.discrepanciesFound} discrepancies found in invoice for ${validationResult.patientName}`
+                      : `All items validated successfully for ${validationResult.patientName}`}
                 </div>
               </div>
             </div>

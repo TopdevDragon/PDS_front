@@ -10,6 +10,7 @@ interface ValidationResult {
   formulationIssues: number
   strengthErrors: number
   payerMismatches: number
+  totalOvercharge: number
 }
 
 interface SummaryStatsProps {
@@ -21,7 +22,7 @@ export function SummaryStats({ result }: SummaryStatsProps) {
     {
       value: result.priceDiscrepancies,
       label: "Price Discrepancies",
-      sublabel: "$15.20 Total Overcharge",
+      sublabel: `$${result.totalOvercharge.toFixed(2)} Total Overcharge`,
       bgColor: "bg-red-100",
       textColor: "text-red-600",
     },
